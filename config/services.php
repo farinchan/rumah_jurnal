@@ -40,4 +40,13 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'whatsapp' => [
+        'url' => env('WHATSAPP_API_URL'),
+        'session' => env('WHATSAPP_API_SESSION'),
+        'secret' => env('WHATSAPP_API_SECRET'),
+        'chatery_url' => env('CHATERY_WHATSAPP_API_URL'),
+        'chatery_session' => env('CHATERY_WHATSAPP_API_SESSION'),
+        'chatery_secret' => env('CHATERY_WHATSAPP_API_SECRET'),
+    ],
+
 ];

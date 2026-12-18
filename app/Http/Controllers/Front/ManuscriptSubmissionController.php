@@ -240,9 +240,11 @@ class ManuscriptSubmissionController extends Controller
             return;
         }
 
+        $editorRoles = ['editor', 'editor-proceeding', 'editor-student-research-hub'];
+
         $editors = User::query()
-            ->whereHas('roles', function ($roleQuery) {
-                $roleQuery->where('name', 'editor')
+            ->whereHas('roles', function ($roleQuery) use ($editorRoles) {
+                $roleQuery->whereIn('name', $editorRoles)
                     ->where('guard_name', 'web');
             })
             ->where(function ($contactQuery) {
@@ -260,31 +262,55 @@ class ManuscriptSubmissionController extends Controller
             })
             ->get();
 
-        foreach ($editors as $editor) {
-            if ($editor->email) {
+        if ($editors->isNotEmpty()) {
+            Log::info("Manuscript submission [{$submission->submission_code}]: Found {$editors->count()} editor(s) for journal [{$journalPermission}].");
+            $recipients = $editors;
+        } else {
+            Log::warning("Manuscript submission [{$submission->submission_code}]: No editors found with permission [{$journalPermission}]. Falling back to administrators.", [
+                'submission_id' => $submission->id,
+                'submission_code' => $submission->submission_code,
+                'journal_permission' => $journalPermission,
+            ]);
+
+            $recipients = User::query()
+                ->whereHas('roles', function ($roleQuery) {
+                    $roleQuery->whereIn('name', ['admin-ejournal', 'super-admin'])
+                        ->where('guard_name', 'web');
+                })
+                ->where(function ($contactQuery) {
+                    $contactQuery->whereNotNull('email')
+                        ->orWhereNotNull('phone');
+                })
+                ->get();
+
+            Log::info("Manuscript submission [{$submission->submission_code}]: Found {$recipients->count()} fallback administrator(s).");
+        }
+
+        foreach ($recipients as $recipient) {
+            if ($recipient->email) {
                 try {
-                    Mail::to($this->mailRecipientService->resolve($editor->email))->send(
-                        new NewManuscriptSubmissionEditorMail($submission, $editor)
+                    Mail::to($this->mailRecipientService->resolve($recipient->email))->send(
+                        new NewManuscriptSubmissionEditorMail($submission, $recipient)
                     );
                 } catch (\Throwable $exception) {
-                    Log::error('Failed to send new manuscript notification to an editor.', [
+                    Log::error('Failed to send new manuscript notification to editor or admin.', [
                         'submission_id' => $submission->id,
                         'submission_code' => $submission->submission_code,
-                        'editor_id' => $editor->id,
-                        'recipient' => $editor->email,
+                        'recipient_id' => $recipient->id,
+                        'recipient' => $recipient->email,
                         'journal_permission' => $journalPermission,
                         'exception' => $exception->getMessage(),
                     ]);
                 }
             }
 
-            if ($editor->phone) {
+            if ($recipient->phone) {
                 $this->sendWhatsappNotification(
-                    $editor->phone,
-                    $this->editorWhatsappMessage($submission, $editor),
+                    $recipient->phone,
+                    $this->editorWhatsappMessage($submission, $recipient),
                     $submission,
                     'editor',
-                    $editor->id
+                    $recipient->id
                 );
             }
         }

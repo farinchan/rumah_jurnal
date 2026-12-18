@@ -226,3 +226,30 @@ it('notifies only editors with permission for the target journal URL path', func
             return $phone === $otherEditor->phone;
         });
 });
+
+it('falls back to admin-ejournal and super-admin when no journal editor is assigned', function () {
+    $superAdminRole = Role::create(['name' => 'super-admin']);
+    $admin = User::create([
+        'name' => 'Super Admin',
+        'email' => 'admin@example.com',
+        'phone' => '081234567899',
+        'password' => 'password',
+    ]);
+    $admin->assignRole($superAdminRole);
+
+    $this->post(route('manuscript-submission.store'), validManuscriptSubmissionData([
+        'email' => 'fallback-author@example.com',
+        'username' => 'fallback_author',
+    ]))->assertSessionHasNoErrors();
+
+    Mail::assertSent(NewManuscriptSubmissionEditorMail::class, function ($mail) use ($admin) {
+        return $mail->hasTo($admin->email);
+    });
+
+    $this->whatsappService
+        ->shouldHaveReceived('sendMessage')
+        ->with($admin->phone, Mockery::on(
+            fn (string $message) => str_contains($message, 'Ada manuscript submission baru')
+        ))
+        ->once();
+});

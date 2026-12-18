@@ -21,13 +21,13 @@ class WhatsappService
 
     public function __construct()
     {
-        $this->url_wa = env('WHATSAPP_API_URL');
-        $this->session_wa = env('WHATSAPP_API_SESSION');
-        $this->secret_key = env('WHATSAPP_API_SECRET');
+        $this->url_wa = config('services.whatsapp.url') ?? env('WHATSAPP_API_URL');
+        $this->session_wa = config('services.whatsapp.session') ?? env('WHATSAPP_API_SESSION');
+        $this->secret_key = config('services.whatsapp.secret') ?? env('WHATSAPP_API_SECRET');
 
-        $this->chatery_url_wa = env('CHATERY_WHATSAPP_API_URL');
-        $this->chatery_session_wa = env('CHATERY_WHATSAPP_API_SESSION');
-        $this->chatery_secret_key = env('CHATERY_WHATSAPP_API_SECRET');
+        $this->chatery_url_wa = config('services.whatsapp.chatery_url') ?? env('CHATERY_WHATSAPP_API_URL');
+        $this->chatery_session_wa = config('services.whatsapp.chatery_session') ?? env('CHATERY_WHATSAPP_API_SESSION');
+        $this->chatery_secret_key = config('services.whatsapp.chatery_secret') ?? env('CHATERY_WHATSAPP_API_SECRET');
     }
 
     /**
@@ -36,10 +36,19 @@ class WhatsappService
     public function sendMessage(string $phone, string $message): array
     {
         try {
+            if (empty($this->chatery_url_wa) || empty($this->chatery_session_wa)) {
+                Log::warning('WhatsApp notification skipped: CHATERY_WHATSAPP_API_URL or session not configured.');
+
+                return [
+                    'success' => false,
+                    'message' => 'WhatsApp API not configured',
+                ];
+            }
+
             // Format phone number (remove leading 0 and add country code if needed)
             $phone = $this->formatPhoneNumber($phone);
 
-            $response = Http::timeout(60)->withHeaders([
+            $response = Http::timeout(15)->withHeaders([
                 'Content-Type' => 'application/json',
                 'X-Api-Key' => $this->chatery_secret_key,
             ])->post($this->chatery_url_wa.'/api/whatsapp/chats/send-text', [
