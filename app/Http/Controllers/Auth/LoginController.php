@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\SettingWebsite;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
@@ -42,11 +43,13 @@ class LoginController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'login' => 'required',
-            'password' => 'required|min:6'
+            'password' => 'required|min:6',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'login.required' => 'Email atau username tidak boleh kosong',
             'password.required' => 'Password tidak boleh kosong',
-            'password.min' => 'Password minimal 6 karakter'
+            'password.min' => 'Password minimal 6 karakter',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
         if ($validator->fails()) {

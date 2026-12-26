@@ -43,6 +43,8 @@
                                 @enderror
                             </div>
 
+                            @include('front.partials.turnstile', ['action' => 'forgot_password'])
+
                             <div class="btn-wrapper mt-0">
                                 <button class="theme-btn-1 btn btn-block" type="submit">{{ __('auth.send_reset_link') }}</button>
                             </div>

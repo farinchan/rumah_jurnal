@@ -7,6 +7,7 @@ use App\Models\News;
 use App\Models\NewsCategory;
 use App\Models\NewsViewer;
 use App\Models\SettingWebsite;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -129,6 +130,7 @@ class NewsController extends Controller
             'email' => 'required|email',
             'comment' => 'required',
             'agree' => 'required|accepted',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'news_id.required' => 'News ID is required',
             'news_id.exists' => 'News not found',
@@ -138,6 +140,7 @@ class NewsController extends Controller
             'comment.required' => 'Comment is required',
             'agree.required' => 'You must agree to the terms',
             'agree.accepted' => 'You must agree to the terms',
+            'cf-turnstile-response.required' => 'Please complete the security verification.',
         ]);
 
         if ($validator->fails()) {

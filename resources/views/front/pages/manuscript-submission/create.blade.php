@@ -848,6 +848,8 @@
                                 @enderror
                             @endforeach
 
+                            @include('front.partials.turnstile', ['action' => 'manuscript_submission'])
+
                             <div class="step-actions">
                                 <button class="btn btn-previous previous-step" type="button">Previous</button>
                                 <button class="btn theme-btn-1 btn-effect-1" type="submit">

@@ -9,6 +9,7 @@ use App\Models\Journal;
 use App\Models\SettingWebsite;
 use App\Models\User;
 use App\Models\WaitingSubmission;
+use App\Rules\Turnstile;
 use App\Services\MailRecipientService;
 use App\Services\WhatsappService;
 use Illuminate\Http\RedirectResponse;
@@ -125,6 +126,7 @@ class ManuscriptSubmissionController extends Controller
             'agrees_peer_review' => ['accepted'],
             'agrees_publication_process' => ['accepted'],
             'agrees_publication_fees' => ['accepted'],
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'email.unique' => 'This email address is already registered or has an active submission.',
             'username.unique' => 'This username is already registered or reserved by an active submission.',
@@ -138,6 +140,7 @@ class ManuscriptSubmissionController extends Controller
             'international_authors.required' => 'Add at least one international author.',
             'international_author_confirmation.required' => 'You must confirm the international author’s consent.',
             '*.accepted' => 'This declaration must be confirmed.',
+            'cf-turnstile-response.required' => 'Please complete the security verification.',
         ]);
 
         if ($validator->fails()) {

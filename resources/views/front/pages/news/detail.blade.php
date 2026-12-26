@@ -217,6 +217,7 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </label>
+                                @include('front.partials.turnstile', ['action' => 'news_comment'])
                                 <div class="btn-wrapper">
                                     <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit"><i
                                             class="far fa-comments"></i>

@@ -110,6 +110,7 @@
                             <p><label class="input-info-save mb-0"><input type="checkbox" name="agree">
                                 {{ __('front.message_checkbox') }}
                             </label></p>
+                            @include('front.partials.turnstile', ['action' => 'contact'])
                             <div class="btn-wrapper ">
                                 <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit">
                                     {{ __('front.send_message') }}

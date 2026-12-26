@@ -80,6 +80,7 @@
     <script src="https://rumahjurnal.uinbukittinggi.ac.id/ext_js/chat.js"></script>
 
     @yield('scripts')
+    @stack('scripts')
 
 </body>
 

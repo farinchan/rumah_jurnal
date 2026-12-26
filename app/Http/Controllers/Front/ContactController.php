@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Models\Message;
 use App\Models\SettingWebsite;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -45,6 +46,7 @@ class ContactController extends Controller
             'phone' => 'required',
             'subject' => 'required',
             'message' => 'required',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'name.required' => 'Nama tidak boleh kosong',
             'email.required' => 'Email tidak boleh kosong',
@@ -52,6 +54,7 @@ class ContactController extends Controller
             'phone.required' => 'Nomor telepon tidak boleh kosong',
             'subject.required' => 'Subjek tidak boleh kosong',
             'message.required' => 'Pesan tidak boleh kosong',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
         if ($validator->fails()) {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SettingWebsite;
 use App\Models\User;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -44,11 +45,13 @@ class ForgotPasswordController extends Controller
     public function sendResetLinkEmail(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email'
+            'email' => 'required|email|exists:users,email',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'email.required' => 'Email tidak boleh kosong',
             'email.email' => 'Format email tidak valid',
-            'email.exists' => 'Email tidak ditemukan dalam sistem kami'
+            'email.exists' => 'Email tidak ditemukan dalam sistem kami',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
         if ($validator->fails()) {
@@ -129,6 +132,7 @@ class ForgotPasswordController extends Controller
             'token' => 'required',
             'email' => 'required|email|exists:users,email',
             'password' => 'required|string|min:6|confirmed',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'email.required' => 'Email tidak boleh kosong',
             'email.email' => 'Format email tidak valid',
@@ -136,6 +140,7 @@ class ForgotPasswordController extends Controller
             'password.required' => 'Password tidak boleh kosong',
             'password.min' => 'Password minimal 6 karakter',
             'password.confirmed' => 'Konfirmasi password tidak cocok',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
         if ($validator->fails()) {

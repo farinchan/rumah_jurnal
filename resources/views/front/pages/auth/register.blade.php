@@ -144,6 +144,8 @@
                                 </div>
                             </div>
 
+                            @include('front.partials.turnstile', ['action' => 'register'])
+
                             <div class="btn-wrapper mt-0">
                                 <button class="theme-btn-1 btn btn-block"
                                     type="submit">{{ __('auth.create_account') }}</button>

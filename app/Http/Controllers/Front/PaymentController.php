@@ -9,6 +9,7 @@ use App\Models\PaymentAccount;
 use App\Models\PaymentInvoice;
 use App\Models\SettingWebsite;
 use App\Models\Submission;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -173,6 +174,7 @@ class PaymentController extends Controller
                 'name' => 'required|max:255',
                 'email' => 'required|email|max:255',
                 'phone' => 'required|max:255',
+                'cf-turnstile-response' => Turnstile::rule(),
             ],
             [
                 'payment_invoice_id.required' => 'Payment invoice ID is required',
@@ -194,6 +196,7 @@ class PaymentController extends Controller
                 'email.email' => 'Email must be a valid email address',
                 'phone.required' => 'Phone number is required',
                 'phone.max' => 'Phone number must not exceed 255 characters',
+                'cf-turnstile-response.required' => 'Please complete the security verification.',
             ]
         );
         if ($validator->fails()) {

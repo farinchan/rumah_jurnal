@@ -345,6 +345,7 @@
                                         </div>
 
                                     </div>
+                                    @include('front.partials.turnstile', ['action' => 'payment'])
                                     <div class="btn-wrapper text-center--- mt-0">
                                         <!-- <button type="submit" class="btn theme-btn-1 btn-effect-1 text-uppercase" >Next Step</button> -->
                                         <a href="#tabbar" class="btn theme-btn-1 btn-effect-1 text-uppercase"

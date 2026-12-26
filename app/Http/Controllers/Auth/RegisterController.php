@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SettingWebsite;
 use App\Models\User;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -51,6 +52,7 @@ class RegisterController extends Controller
             'scopus_id' => 'nullable|string|max:255',
             'google_scholar' => 'nullable|string|max:255',
             'agree_terms' => 'required|accepted',
+            'cf-turnstile-response' => Turnstile::rule(),
         ], [
             'name.required' => 'Nama lengkap tidak boleh kosong',
             'username.unique' => 'Username sudah digunakan',
@@ -62,6 +64,7 @@ class RegisterController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok',
             'agree_terms.required' => 'Anda harus menyetujui Syarat dan Ketentuan serta Kebijakan Privasi',
             'agree_terms.accepted' => 'Anda harus menyetujui Syarat dan Ketentuan serta Kebijakan Privasi',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
         if ($validator->fails()) {

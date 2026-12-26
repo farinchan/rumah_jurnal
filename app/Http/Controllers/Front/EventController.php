@@ -9,6 +9,7 @@ use App\Models\EventAttendanceUser;
 use App\Models\EventUser;
 use App\Models\SettingWebsite;
 use App\Models\User;
+use App\Rules\Turnstile;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -127,12 +128,14 @@ class EventController extends Controller
                     'max:20',
                     'regex:/^\+[1-9][0-9]{0,18}$/'
                 ],
+                'cf-turnstile-response' => Turnstile::rule(),
             ],
             [
                 'name.required' => 'Nama lengkap harus diisi.',
                 'email.required' => 'Email harus diisi.',
                 'email.email' => 'Format email tidak valid.',
                 'phone.max' => 'Nomor telepon tidak boleh lebih dari 20 karakter.',
+                'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
             ]
         );
 
