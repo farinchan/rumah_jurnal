@@ -143,17 +143,6 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="row mb-3">
-                                <div class="col-12">
-
-                                    {!! NoCaptcha::renderJs() !!}
-                                    {!! NoCaptcha::display() !!}
-    
-                                    @error('g-recaptcha-response')
-                                        <div class="text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
 
                             <div class="btn-wrapper mt-0">
                                 <button class="theme-btn-1 btn btn-block"

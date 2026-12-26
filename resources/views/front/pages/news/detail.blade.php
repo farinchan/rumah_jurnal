@@ -217,14 +217,6 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                 </label>
-                                <div class="mt-1">
-                                    {!! NoCaptcha::renderJs() !!}
-                                    {!! NoCaptcha::display() !!}
-
-                                    @error('g-recaptcha-response')
-                                        <div class="text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
                                 <div class="btn-wrapper">
                                     <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit"><i
                                             class="far fa-comments"></i>

@@ -45,7 +45,6 @@ class ContactController extends Controller
             'phone' => 'required',
             'subject' => 'required',
             'message' => 'required',
-            'g-recaptcha-response' => 'required|captcha',
         ], [
             'name.required' => 'Nama tidak boleh kosong',
             'email.required' => 'Email tidak boleh kosong',
@@ -53,8 +52,6 @@ class ContactController extends Controller
             'phone.required' => 'Nomor telepon tidak boleh kosong',
             'subject.required' => 'Subjek tidak boleh kosong',
             'message.required' => 'Pesan tidak boleh kosong',
-            'g-recaptcha-response.required' => 'Captcha harus diisi',
-            'g-recaptcha-response.captcha' => 'Captcha tidak valid',
         ]);
 
         if ($validator->fails()) {
