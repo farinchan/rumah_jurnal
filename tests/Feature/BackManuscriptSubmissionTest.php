@@ -328,11 +328,67 @@ it('does not accept the submission when OJS account creation fails', function ()
             'ojs_account' => 'An internal server error occurred in OJS.',
         ]);
 
-    expect($submission->fresh()->status)->toBe('under_review')
-        ->and($submission->fresh()->ojs_account_created_at)->toBeNull();
+    $submission->refresh();
+
+    expect($submission->status)->toBe('under_review')
+        ->and($submission->ojs_account_created_at)->toBeNull()
+        ->and($submission->reviewed_by)->toBe($this->editor->id)
+        ->and($submission->reviewed_at)->not->toBeNull()
+        ->and(data_get($submission->ojs_response, 'status'))->toBe('failed')
+        ->and(data_get($submission->ojs_response, 'message'))->toBe('An internal server error occurred in OJS.');
+
+    $this->actingAs($this->editor)
+        ->get(route('back.journal.manuscript-submissions.show', [
+            $this->journal->url_path,
+            $submission->submission_code,
+        ]))
+        ->assertOk()
+        ->assertSee('Catatan Kegagalan Akun OJS')
+        ->assertSee('An internal server error occurred in OJS.');
 
     Mail::assertNothingSent();
     $this->whatsappService->shouldNotHaveReceived('sendMessage');
+});
+
+it('shows OJS Note in review audit when OJS user id is not created because email already exists', function () {
+    Http::fake([
+        'https://target-journal.test/api/v1/users' => Http::response([
+            'errorMessage' => 'Email address is already in use by another user.',
+        ], 400),
+    ]);
+
+    $submission = createBackWaitingSubmission($this->journal, [
+        'password' => Crypt::encryptString('Rahasia123!'),
+        'status' => 'under_review',
+    ]);
+
+    $this->actingAs($this->editor)
+        ->patch(route('back.journal.manuscript-submissions.status', [
+            $this->journal->url_path,
+            $submission->submission_code,
+        ]), [
+            'status' => 'accepted',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $submission->refresh();
+
+    expect($submission->status)->toBe('accepted')
+        ->and($submission->ojs_user_id)->toBeNull()
+        ->and($submission->ojs_account_created_at)->not->toBeNull()
+        ->and(data_get($submission->ojs_response, 'status'))->toBe('already_exists');
+
+    $this->actingAs($this->editor)
+        ->get(route('back.journal.manuscript-submissions.show', [
+            $this->journal->url_path,
+            $submission->submission_code,
+        ]))
+        ->assertOk()
+        ->assertSee('OJS Note')
+        ->assertSee('Already Exists in OJS')
+        ->assertSee('Email address is already in use by another user.')
+        ->assertDontSee('OJS User ID');
 });
 
 it('generates a recoverable temporary password for a legacy hashed submission', function () {

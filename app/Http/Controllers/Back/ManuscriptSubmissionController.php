@@ -201,6 +201,22 @@ class ManuscriptSubmissionController extends Controller
                     'exception' => $exception->getMessage(),
                 ]);
 
+                $failureAuditUpdates = [
+                    'reviewed_by' => $request->user()->id,
+                    'reviewed_at' => now(),
+                    'ojs_response' => [
+                        'status' => 'failed',
+                        'message' => $exception->getMessage(),
+                        'failed_at' => now()->toIso8601String(),
+                    ],
+                ];
+
+                if (array_key_exists('editor_notes', $validated)) {
+                    $failureAuditUpdates['editor_notes'] = $validated['editor_notes'];
+                }
+
+                $submission->update($failureAuditUpdates);
+
                 Alert::error('OJS account failed', 'Akun OJS gagal dibuat. Status submission belum diubah.');
 
                 return back()

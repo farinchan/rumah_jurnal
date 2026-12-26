@@ -227,20 +227,53 @@
                         <div class="mb-4">
                             <div class="text-muted fs-7 text-uppercase fw-bold">OJS Account</div>
                             @if ($submission->ojs_account_created_at)
-                                <span class="badge badge-light-success">Created</span>
+                                @if (data_get($submission->ojs_response, 'status') === 'already_exists')
+                                    <span class="badge badge-light-info">Already Exists in OJS</span>
+                                @else
+                                    <span class="badge badge-light-success">Created</span>
+                                @endif
+                            @elseif (data_get($submission->ojs_response, 'status') === 'failed')
+                                <span class="badge badge-light-danger">Failed</span>
                             @else
                                 <span class="badge badge-light-secondary">Not Created</span>
                             @endif
                         </div>
                         @if ($submission->ojs_account_created_at)
-                            <div class="mb-4">
-                                <div class="text-muted fs-7 text-uppercase fw-bold">OJS User ID</div>
-                                <div>{{ $submission->ojs_user_id ?: '—' }}</div>
-                            </div>
+                            @if ($submission->ojs_user_id)
+                                <div class="mb-4">
+                                    <div class="text-muted fs-7 text-uppercase fw-bold">OJS User ID</div>
+                                    <div>{{ $submission->ojs_user_id }}</div>
+                                </div>
+                            @else
+                                <div class="mb-4">
+                                    <div class="text-muted fs-7 text-uppercase fw-bold">OJS Note</div>
+                                    @if (data_get($submission->ojs_response, 'status') === 'already_exists')
+                                        <div class="text-break">Email/username penulis sudah terdaftar di OJS, sehingga ID user baru tidak dibuat.</div>
+                                        @if (data_get($submission->ojs_response, 'message'))
+                                            <div class="text-muted fs-7 text-break">{{ data_get($submission->ojs_response, 'message') }}</div>
+                                        @endif
+                                    @else
+                                        <div class="text-break">{{ data_get($submission->ojs_response, 'message') ?: 'OJS User ID tidak tersedia dari respons API OJS.' }}</div>
+                                    @endif
+                                </div>
+                            @endif
                             <div>
-                                <div class="text-muted fs-7 text-uppercase fw-bold">Created At</div>
+                                <div class="text-muted fs-7 text-uppercase fw-bold">
+                                    {{ data_get($submission->ojs_response, 'status') === 'already_exists' ? 'Checked At' : 'Created At' }}
+                                </div>
                                 <div>{{ $submission->ojs_account_created_at->format('d M Y H:i') }} WIB</div>
                             </div>
+                        @elseif (data_get($submission->ojs_response, 'status') === 'failed')
+                            <div class="mb-4">
+                                <div class="text-muted fs-7 text-uppercase fw-bold">Catatan Kegagalan Akun OJS</div>
+                                <div class="text-danger text-break">{{ data_get($submission->ojs_response, 'message') ?: 'Pembuatan akun OJS gagal.' }}</div>
+                            </div>
+                            @if (data_get($submission->ojs_response, 'failed_at'))
+                                <div>
+                                    <div class="text-muted fs-7 text-uppercase fw-bold">Failed At</div>
+                                    <div>{{ \Carbon\Carbon::parse(data_get($submission->ojs_response, 'failed_at'))->format('d M Y H:i') }} WIB</div>
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>
