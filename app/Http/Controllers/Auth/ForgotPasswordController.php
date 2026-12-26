@@ -45,12 +45,11 @@ class ForgotPasswordController extends Controller
     public function sendResetLinkEmail(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'email' => 'required|email',
+            'cf-turnstile-response' => Turnstile::rule('forgot_password'),
         ], [
             'email.required' => 'Email tidak boleh kosong',
             'email.email' => 'Format email tidak valid',
-            'email.exists' => 'Email tidak ditemukan dalam sistem kami',
             'cf-turnstile-response.required' => 'Verifikasi keamanan wajib diselesaikan.',
         ]);
 
@@ -62,34 +61,36 @@ class ForgotPasswordController extends Controller
         try {
             $user = User::where('email', $request->email)->first();
 
-            // Generate reset token
-            $token = Str::random(64);
+            if ($user) {
+                // Generate reset token
+                $token = Str::random(64);
 
-            // Delete existing tokens for this email
-            DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+                // Delete existing tokens for this email
+                DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
-            // Store new token
-            DB::table('password_reset_tokens')->insert([
-                'email' => $request->email,
-                'token' => Hash::make($token),
-                'created_at' => now()
-            ]);
+                // Store new token
+                DB::table('password_reset_tokens')->insert([
+                    'email' => $request->email,
+                    'token' => Hash::make($token),
+                    'created_at' => now()
+                ]);
 
-            // Send email
-            $resetLink = route('password.reset', ['token' => $token, 'email' => $request->email]);
+                // Send email
+                $resetLink = route('password.reset', ['token' => $token, 'email' => $request->email]);
 
-            Mail::send('front.emails.password-reset', [
-                'user' => $user,
-                'resetLink' => $resetLink,
-                'setting_web' => SettingWebsite::first()
-            ], function ($message) use ($request) {
-                $setting_web = SettingWebsite::first();
-                $message->to($request->email);
-                $message->subject('Reset Password - ' . $setting_web->name);
-                $message->from(config('mail.from.address'), $setting_web->name);
-            });
+                Mail::send('front.emails.password-reset', [
+                    'user' => $user,
+                    'resetLink' => $resetLink,
+                    'setting_web' => SettingWebsite::first()
+                ], function ($message) use ($request) {
+                    $setting_web = SettingWebsite::first();
+                    $message->to($request->email);
+                    $message->subject('Reset Password - ' . $setting_web->name);
+                    $message->from(config('mail.from.address'), $setting_web->name);
+                });
+            }
 
-            Alert::success('Success', 'Link reset password telah dikirim ke email Anda. Silakan cek email dan ikuti instruksi yang diberikan.');
+            Alert::success('Success', 'Jika email tersebut terdaftar di sistem kami, link reset password telah dikirim.');
             return redirect()->back();
 
         } catch (\Exception $e) {
@@ -132,7 +133,7 @@ class ForgotPasswordController extends Controller
             'token' => 'required',
             'email' => 'required|email|exists:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('reset_password'),
         ], [
             'email.required' => 'Email tidak boleh kosong',
             'email.email' => 'Format email tidak valid',

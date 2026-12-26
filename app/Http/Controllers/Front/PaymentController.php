@@ -174,7 +174,7 @@ class PaymentController extends Controller
                 'name' => 'required|max:255',
                 'email' => 'required|email|max:255',
                 'phone' => 'required|max:255',
-                'cf-turnstile-response' => Turnstile::rule(),
+                'cf-turnstile-response' => Turnstile::rule('payment'),
             ],
             [
                 'payment_invoice_id.required' => 'Payment invoice ID is required',
@@ -204,7 +204,21 @@ class PaymentController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $paymentCheck = Payment::where('payment_invoice_id', $request->payment_invoice_id)->where('payment_status', 'pending')->first();
+        $invoice = PaymentInvoice::where('id', $request->payment_invoice_id)
+            ->whereHas('submission', function ($query) use ($journal_path, $submission_id) {
+                $query->where('submission_id', $submission_id)
+                    ->whereHas('issue.journal', function ($journalQuery) use ($journal_path) {
+                        $journalQuery->where('url_path', $journal_path);
+                    });
+            })
+            ->first();
+
+        if (! $invoice) {
+            Alert::error('Error', 'Invoice pembayaran tidak valid untuk submission ini.');
+            return redirect()->back()->withErrors(['payment_invoice_id' => 'Invoice pembayaran tidak valid untuk submission ini.'])->withInput();
+        }
+
+        $paymentCheck = Payment::where('payment_invoice_id', $invoice->id)->where('payment_status', 'pending')->first();
         if ($paymentCheck) {
             Alert::error('Error', 'Pembayaran pending sudah ada untuk invoice ini. Silakan tunggu hingga diproses sebelum mengirimkan pembayaran lain.');
             return redirect()->back()->withInput();
@@ -221,7 +235,7 @@ class PaymentController extends Controller
         $paayment->phone = $request->phone;
         if ($request->hasFile('payment_file')) {
             $file = $request->file('payment_file');
-            $filename = Str::random(10) . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = Str::random(10) . '_' . time() . '.' . $file->extension();
             $paayment->payment_file = $file->storeAs('payment', $filename, 'public');
         }
         $paayment->save();

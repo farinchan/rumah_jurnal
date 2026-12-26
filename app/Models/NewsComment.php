@@ -9,7 +9,15 @@ class NewsComment extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $fillable = [
+        'name',
+        'email',
+        'comment',
+        'status',
+        'parent_id',
+        'news_id',
+        'user_id',
+    ];
 
     public function news()
     {

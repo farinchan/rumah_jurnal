@@ -46,7 +46,7 @@ class ContactController extends Controller
             'phone' => 'required',
             'subject' => 'required',
             'message' => 'required',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('contact'),
         ], [
             'name.required' => 'Nama tidak boleh kosong',
             'email.required' => 'Email tidak boleh kosong',

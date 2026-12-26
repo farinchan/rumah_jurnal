@@ -18,14 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
          $middleware->alias([
             'TrustProxies' => \App\Http\Middleware\TrustProxies::class,
             '2fa' => \App\Http\Middleware\TwoFactorAuthentication::class,
+            'bot.protect' => \App\Http\Middleware\CheckFormBotProtection::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         ]);
         $middleware->validateCsrfTokens(except: [
-            '/login',
-            '/register',
-            '/back/menu/profil/upload'
+            '/back/menu/profil/upload',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

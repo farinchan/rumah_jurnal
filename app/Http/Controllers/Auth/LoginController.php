@@ -44,7 +44,7 @@ class LoginController extends Controller
         $validator = Validator::make($request->all(), [
             'login' => 'required',
             'password' => 'required|min:6',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('login'),
         ], [
             'login.required' => 'Email atau username tidak boleh kosong',
             'password.required' => 'Password tidak boleh kosong',

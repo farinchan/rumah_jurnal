@@ -126,7 +126,7 @@ class ManuscriptSubmissionController extends Controller
             'agrees_peer_review' => ['accepted'],
             'agrees_publication_process' => ['accepted'],
             'agrees_publication_fees' => ['accepted'],
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('manuscript_submission'),
         ], [
             'email.unique' => 'This email address is already registered or has an active submission.',
             'username.unique' => 'This username is already registered or reserved by an active submission.',

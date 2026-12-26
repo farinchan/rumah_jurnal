@@ -128,7 +128,7 @@ class EventController extends Controller
                     'max:20',
                     'regex:/^\+[1-9][0-9]{0,18}$/'
                 ],
-                'cf-turnstile-response' => Turnstile::rule(),
+                'cf-turnstile-response' => Turnstile::rule('event_register'),
             ],
             [
                 'name.required' => 'Nama lengkap harus diisi.',

@@ -48,7 +48,7 @@ Route::get('/privacy-policy', [HomeController::class, 'privacyPolicy'])->name('p
 Route::get('/terms-of-service', [HomeController::class, 'termsOfService'])->name('terms.service');
 
 Route::get('/login', [LoginController::class, 'index'])->name('login')->middleware('TrustProxies');
-Route::post('/login', [LoginController::class, 'login'])->name('login.post')->middleware('TrustProxies');
+Route::post('/login', [LoginController::class, 'login'])->name('login.post')->middleware(['TrustProxies', 'throttle:5,1', 'bot.protect']);
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Two-Factor Authentication Routes
@@ -62,13 +62,13 @@ Route::prefix('2fa')->name('2fa.')->group(function () {
 });
 
 Route::get('/register', [RegisterController::class, 'index'])->name('register')->middleware('TrustProxies');
-Route::post('/register', [RegisterController::class, 'register'])->name('register.post')->middleware('TrustProxies');
+Route::post('/register', [RegisterController::class, 'register'])->name('register.post')->middleware(['TrustProxies', 'throttle:5,1', 'bot.protect']);
 
 // Forgot Password Routes
 Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware(['throttle:5,1', 'bot.protect']);
 Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
+Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update')->middleware(['throttle:5,1', 'bot.protect']);
 
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect')->middleware('TrustProxies');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback')->middleware('TrustProxies');
@@ -85,7 +85,7 @@ Route::get('/welcome', [HomeController::class, 'welcomeSpeech'])->name('welcome.
 Route::prefix('event')->name('event.')->group(function () {
     Route::get('/', [EventController::class, 'index'])->name('index');
     Route::get('/{slug}', [EventController::class, 'show'])->name('show');
-    Route::post('/{slug}/register', [EventController::class, 'register'])->name('register');
+    Route::post('/{slug}/register', [EventController::class, 'register'])->name('register')->middleware(['throttle:10,1', 'bot.protect']);
 
     Route::get('/eticket/{uuid}', [EventController::class, 'eticket'])->name('eticket');
     Route::get('/certificate/{uuid}', [EventController::class, 'certificate'])->name('certificate')->middleware('auth');
@@ -114,7 +114,7 @@ Route::prefix('news')->name('news.')->group(function () {
     Route::get('/{slug}', [NewsController::class, 'detail'])->name('detail');
 
     Route::get('/category/{slug}', [NewsController::class, 'category'])->name('category');
-    Route::post('/comment', [NewsController::class, 'comment'])->name('comment');
+    Route::post('/comment', [NewsController::class, 'comment'])->name('comment')->middleware(['throttle:5,1', 'bot.protect']);
 
     Route::get('/visit/alt', [NewsController::class, 'visit'])->name('visit')->middleware('TrustProxies');
 });
@@ -130,18 +130,18 @@ Route::prefix('payment')->name('payment.')->group(function () {
     Route::get('/', [PaymentController::class, 'index'])->name('index');
     Route::get('/{journal_path}/submission/{submission_id}', [PaymentController::class, 'submission'])->name('submission');
     Route::get('/{journal_path}/submission/{submission_id}/pay', [PaymentController::class, 'pay'])->name('pay');
-    Route::post('/{journal_path}/submission/{submission_id}/pay', [PaymentController::class, 'payStore'])->name('pay.store');
+    Route::post('/{journal_path}/submission/{submission_id}/pay', [PaymentController::class, 'payStore'])->name('pay.store')->middleware(['throttle:10,1', 'bot.protect']);
 });
 
 Route::prefix('contact')->name('contact.')->group(function () {
     Route::get('/', [ContactController::class, 'index'])->name('index');
-    Route::post('/', [ContactController::class, 'send'])->name('send');
+    Route::post('/', [ContactController::class, 'send'])->name('send')->middleware(['throttle:5,1', 'bot.protect']);
 });
 
 Route::prefix('manuscript-submission')->name('manuscript-submission.')->group(function () {
     Route::get('/', [ManuscriptSubmissionController::class, 'create'])->name('create');
     Route::post('/', [ManuscriptSubmissionController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware(['throttle:10,1', 'bot.protect'])
         ->name('store');
     Route::get('/success/{submission_code}', [ManuscriptSubmissionController::class, 'success'])
         ->whereUuid('submission_code')

@@ -122,3 +122,64 @@ it('fails closed when turnstile is enabled but secret key is missing', function 
     Http::assertNothingSent();
     $this->assertDatabaseCount('messages', 0);
 });
+
+it('rejects turnstile token when action or hostname does not match', function () {
+    Http::fake([
+        'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response([
+            'success' => true,
+            'action' => 'login',
+            'hostname' => 'localhost',
+        ], 200),
+    ]);
+
+    $this->post(route('contact.send'), [
+        'name' => 'Tester',
+        'email' => 'tester@example.com',
+        'phone' => '081234567890',
+        'subject' => 'Halo',
+        'message' => 'Pesan uji coba.',
+        'cf-turnstile-response' => 'token-for-other-action',
+    ])->assertSessionHasErrors('cf-turnstile-response');
+
+    $this->assertDatabaseCount('messages', 0);
+});
+
+it('blocks requests when honeypot field is filled or form is submitted too quickly', function () {
+    config([
+        'services.turnstile.enabled' => false,
+        'services.bot_protection.enabled' => true,
+        'services.bot_protection.min_seconds' => 2,
+    ]);
+
+    $this->post(route('contact.send'), [
+        'name' => 'Bot',
+        'email' => 'bot@example.com',
+        'phone' => '081234567890',
+        'subject' => 'Spam',
+        'message' => 'Spam message',
+        'website_url' => 'https://spam.example.com',
+    ])->assertSessionHasErrors('bot_protection');
+
+    $this->post(route('contact.send'), [
+        'name' => 'Fast Bot',
+        'email' => 'fastbot@example.com',
+        'phone' => '081234567890',
+        'subject' => 'Spam',
+        'message' => 'Spam message',
+        '_form_ts' => \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp),
+    ])->assertSessionHasErrors('bot_protection');
+
+    $this->assertDatabaseCount('messages', 0);
+});
+
+it('does not leak whether an email exists on forgot password', function () {
+    config([
+        'services.turnstile.enabled' => false,
+        'services.bot_protection.enabled' => false,
+    ]);
+
+    $this->post(route('password.email'), [
+        'email' => 'nonexistent@example.com',
+    ])->assertSessionHasNoErrors()
+        ->assertRedirect();
+});

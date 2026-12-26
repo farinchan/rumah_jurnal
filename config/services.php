@@ -54,7 +54,13 @@ return [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
         'verify_url' => env('TURNSTILE_VERIFY_URL', 'https://challenges.cloudflare.com/turnstile/v0/siteverify'),
+        'verify_hostname' => env('TURNSTILE_VERIFY_HOSTNAME', true),
         'timeout' => (int) env('TURNSTILE_TIMEOUT', 10),
+    ],
+
+    'bot_protection' => [
+        'enabled' => env('BOT_PROTECTION_ENABLED', true),
+        'min_seconds' => (int) env('BOT_PROTECTION_MIN_SECONDS', 2),
     ],
 
 ];

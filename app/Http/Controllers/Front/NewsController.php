@@ -130,7 +130,7 @@ class NewsController extends Controller
             'email' => 'required|email',
             'comment' => 'required',
             'agree' => 'required|accepted',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('news_comment'),
         ], [
             'news_id.required' => 'News ID is required',
             'news_id.exists' => 'News not found',
@@ -148,8 +148,13 @@ class NewsController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $news = News::find($request->news_id);
-        $news->comments()->create($request->all());
+        $news = News::findOrFail($request->news_id);
+        $news->comments()->create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'comment' => $request->comment,
+            'status' => 'approved',
+        ]);
         Alert::success('Success', 'Comment has been added');
         return redirect()->back();
     }

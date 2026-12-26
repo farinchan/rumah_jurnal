@@ -52,7 +52,7 @@ class RegisterController extends Controller
             'scopus_id' => 'nullable|string|max:255',
             'google_scholar' => 'nullable|string|max:255',
             'agree_terms' => 'required|accepted',
-            'cf-turnstile-response' => Turnstile::rule(),
+            'cf-turnstile-response' => Turnstile::rule('register'),
         ], [
             'name.required' => 'Nama lengkap tidak boleh kosong',
             'username.unique' => 'Username sudah digunakan',

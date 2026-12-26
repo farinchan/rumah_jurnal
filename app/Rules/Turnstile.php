@@ -9,13 +9,17 @@ use Illuminate\Support\Facades\Log;
 
 class Turnstile implements ValidationRule
 {
-    public static function rule(): array
+    public function __construct(
+        private readonly ?string $expectedAction = null,
+    ) {}
+
+    public static function rule(?string $expectedAction = null): array
     {
         if (! config('services.turnstile.enabled', true)) {
             return ['nullable'];
         }
 
-        return ['required', 'string', new self];
+        return ['required', 'string', new self($expectedAction)];
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
@@ -56,6 +60,39 @@ class Turnstile implements ValidationRule
                 ]);
 
                 $fail('Verifikasi keamanan gagal. Silakan coba lagi.');
+
+                return;
+            }
+
+            $returnedAction = $response->json('action');
+            if ($this->expectedAction !== null && is_string($returnedAction) && $returnedAction !== '' && $returnedAction !== $this->expectedAction) {
+                Log::warning('Cloudflare Turnstile action mismatch.', [
+                    'expected' => $this->expectedAction,
+                    'actual' => $returnedAction,
+                    'ip' => request()->ip(),
+                ]);
+
+                $fail('Verifikasi keamanan tidak sesuai untuk formulir ini.');
+
+                return;
+            }
+
+            if (config('services.turnstile.verify_hostname', true)) {
+                $returnedHost = $response->json('hostname');
+                $allowedHosts = array_filter([
+                    request()->getHost(),
+                    parse_url((string) config('app.url'), PHP_URL_HOST),
+                ]);
+
+                if (is_string($returnedHost) && $returnedHost !== '' && ! in_array($returnedHost, $allowedHosts, true)) {
+                    Log::warning('Cloudflare Turnstile hostname mismatch.', [
+                        'allowed' => $allowedHosts,
+                        'actual' => $returnedHost,
+                        'ip' => request()->ip(),
+                    ]);
+
+                    $fail('Verifikasi keamanan tidak valid untuk domain ini.');
+                }
             }
         } catch (\Throwable $exception) {
             Log::error('Cloudflare Turnstile verification request failed.', [
