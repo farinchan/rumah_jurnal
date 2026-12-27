@@ -62,60 +62,70 @@
     <div class="ltn__contact-message-area mb-120 mb--100">
         <div class="container">
             <div class="row">
+                @php($contactEnabled = (bool) config('features.contact_message', true))
                 <div class="col-lg-12">
                     <div class="ltn__form-box contact-form-box box-shadow white-bg">
                         <h4 class="title-2">>{{ __('front.contact_us') }}</h4>
+                        @unless ($contactEnabled)
+                            <div class="alert alert-warning mb-3" role="alert">
+                                Fitur kirim pesan saat ini sedang dinonaktifkan sementara.
+                            </div>
+                        @endunless
                         <form id="contact-form" action="{{ route('contact.send') }}" method="post">
                             @csrf
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="input-item input-item-name ltn__custom-icon">
-                                        <input type="text" name="name" placeholder="{{ __('front.enter_your_name') }}" value="{{ old('name') }}" required>
-                                        @error('name')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
+                            <fieldset @disabled(! $contactEnabled)>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="input-item input-item-name ltn__custom-icon">
+                                            <input type="text" name="name" placeholder="{{ __('front.enter_your_name') }}" value="{{ old('name') }}" required>
+                                            @error('name')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-item input-item-email ltn__custom-icon">
+                                            <input type="email" name="email" placeholder="{{ __('front.enter_your_email') }}" value="{{ old('email') }}" required>
+                                            @error('email')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-item input-item-phone ltn__custom-icon">
+                                            <input type="text" name="phone" placeholder="{{ __('front.enter_your_phone') }}" value="{{ old('phone') }}" required>
+                                            @error('phone')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="input-item  ltn__custom-icon">
+                                            <input type="text" name="subject" placeholder="{{ __('front.enter_subject') }}" value="{{ old('subject') }}" required>
+                                            @error('subject')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="input-item input-item-email ltn__custom-icon">
-                                        <input type="email" name="email" placeholder="{{ __('front.enter_your_email') }}" value="{{ old('email') }}" required>
-                                        @error('email')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                <div class="input-item input-item-textarea ltn__custom-icon">
+                                    <textarea name="message" placeholder="{{ __('front.enter_message') }}" required>{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="input-item input-item-phone ltn__custom-icon">
-                                        <input type="text" name="phone" placeholder="{{ __('front.enter_your_phone') }}" value="{{ old('phone') }}" required>
-                                        @error('phone')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                <p><label class="input-info-save mb-0"><input type="checkbox" name="agree">
+                                    {{ __('front.message_checkbox') }}
+                                </label></p>
+                                @if ($contactEnabled)
+                                    @include('front.partials.turnstile', ['action' => 'contact'])
+                                @endif
+                                <div class="btn-wrapper ">
+                                    <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit" @disabled(! $contactEnabled)>
+                                        {{ __('front.send_message') }}
+                                    </button>
                                 </div>
-                                <div class="col-md-12">
-                                    <div class="input-item  ltn__custom-icon">
-                                        <input type="text" name="subject" placeholder="{{ __('front.enter_subject') }}" value="{{ old('subject') }}" required>
-                                        @error('subject')
-                                            <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="input-item input-item-textarea ltn__custom-icon">
-                                <textarea name="message" placeholder="{{ __('front.enter_message') }}" required>{{ old('message') }}</textarea>
-                                @error('message')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-                            <p><label class="input-info-save mb-0"><input type="checkbox" name="agree">
-                                {{ __('front.message_checkbox') }}
-                            </label></p>
-                            @include('front.partials.turnstile', ['action' => 'contact'])
-                            <div class="btn-wrapper ">
-                                <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit">
-                                    {{ __('front.send_message') }}
-                                </button>
-                            </div>
+                            </fieldset>
                             <p class="form-messege mb-0 mt-20"></p>
                         </form>
                     </div>

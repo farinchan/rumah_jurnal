@@ -183,47 +183,57 @@
                         </div>
                         <hr>
                         <!-- comment-reply -->
+                        @php($commentEnabled = (bool) config('features.news_comment', true))
                         <div class="ltn__comment-reply-area ltn__form-box mb-60---">
                             <h4 class="title-2">
                                 {{ __('front.post_comment') }}
                             </h4>
+                            @unless ($commentEnabled)
+                                <div class="alert alert-warning mb-3" role="alert">
+                                    Fitur komentar saat ini sedang dinonaktifkan sementara.
+                                </div>
+                            @endunless
                             <form action="{{ route('news.comment') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="news_id" value="{{ $news->id }}">
-                                <div class="input-item input-item-textarea ltn__custom-icon">
-                                    <textarea placeholder="{{ __('front.comment_placeholder') }}" name="comment" >{{ old('comment') }}</textarea>
-                                    @error('comment')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                                <div class="input-item input-item-name ltn__custom-icon">
-                                    <input type="text" placeholder="{{ __('front.enter_your_name') }}" name="name"
-                                        value="{{ old('name') }}">
-                                    @error('name')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                                <div class="input-item input-item-email ltn__custom-icon">
-                                    <input type="email" placeholder="{{ __('front.enter_your_email') }}"
-                                        name="email" value="{{ old('email') }}">
-                                    @error('email')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                                <label class=" input-info-save"><input type="checkbox" name="agree" {{ old('agree') ? 'checked' : '' }}>
-                                    {{ __('front.message_checkbox') }}
-                                    @error('agree')
-                                        <br>
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
-                                </label>
-                                @include('front.partials.turnstile', ['action' => 'news_comment'])
-                                <div class="btn-wrapper">
-                                    <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit"><i
-                                            class="far fa-comments"></i>
-                                        {{ __('front.post_comment') }}
-                                    </button>
-                                </div>
+                                <fieldset @disabled(! $commentEnabled)>
+                                    <div class="input-item input-item-textarea ltn__custom-icon">
+                                        <textarea placeholder="{{ __('front.comment_placeholder') }}" name="comment" >{{ old('comment') }}</textarea>
+                                        @error('comment')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="input-item input-item-name ltn__custom-icon">
+                                        <input type="text" placeholder="{{ __('front.enter_your_name') }}" name="name"
+                                            value="{{ old('name') }}">
+                                        @error('name')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="input-item input-item-email ltn__custom-icon">
+                                        <input type="email" placeholder="{{ __('front.enter_your_email') }}"
+                                            name="email" value="{{ old('email') }}">
+                                        @error('email')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <label class=" input-info-save"><input type="checkbox" name="agree" {{ old('agree') ? 'checked' : '' }}>
+                                        {{ __('front.message_checkbox') }}
+                                        @error('agree')
+                                            <br>
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </label>
+                                    @if ($commentEnabled)
+                                        @include('front.partials.turnstile', ['action' => 'news_comment'])
+                                    @endif
+                                    <div class="btn-wrapper">
+                                        <button class="btn theme-btn-1 btn-effect-1 text-uppercase" type="submit" @disabled(! $commentEnabled)><i
+                                                class="far fa-comments"></i>
+                                            {{ __('front.post_comment') }}
+                                        </button>
+                                    </div>
+                                </fieldset>
                             </form>
                         </div>
                     </div>

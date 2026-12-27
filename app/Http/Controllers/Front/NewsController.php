@@ -124,6 +124,18 @@ class NewsController extends Controller
 
     public function comment(Request $request)
     {
+        if (! config('features.news_comment', true)) {
+            $message = 'Fitur komentar sedang dinonaktifkan sementara.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            Alert::warning('Dinonaktifkan', $message);
+
+            return redirect()->back();
+        }
+
         $validator = Validator::make($request->all(), [
             'news_id' => 'required|exists:news,id',
             'name' => 'required',

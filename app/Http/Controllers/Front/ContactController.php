@@ -40,6 +40,18 @@ class ContactController extends Controller
 
     public function send(Request $request)
     {
+        if (! config('features.contact_message', true)) {
+            $message = 'Fitur kirim pesan sedang dinonaktifkan sementara.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            Alert::warning('Dinonaktifkan', $message);
+
+            return redirect()->back();
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email',
